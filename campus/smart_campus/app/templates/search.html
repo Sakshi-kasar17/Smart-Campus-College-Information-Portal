@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Search Results — {{ portal_name }}{% endblock %}
+
+{% block content %}
+<div class="sc-page-header">
+  <div class="container position-relative">
+    <h1 class="font-serif fw-bold mb-2">Global Campus Search</h1>
+    <p class="opacity-75 mb-3">Search across departments, notices, faculty, events, facilities, and student resources.</p>
+    <form method="get" action="{{ url_for('main.search') }}" class="row g-2" style="max-width: 720px;">
+      <div class="col-md-8">
+        <input type="text" name="q" value="{{ q }}" class="form-control form-control-lg border-0 text-dark bg-white" placeholder="Type a keyword (e.g., Python, Library, Exam)...">
+      </div>
+      <input type="hidden" name="scope" value="{{ scope }}">
+      <div class="col-md-4">
+        <button type="submit" class="btn btn-sc-gold btn-lg w-100"><i class="bi bi-search me-1"></i>Search</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="container py-4">
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    {% for key, label in [('all','All Results'),('departments','Departments'),('notices','Notices'),('faculty','Faculty'),('events','Events'),('facilities','Facilities'),('resources','Resources')] %}
+      <a href="{{ url_for('main.search', q=q, scope=key) }}" class="filter-chip {% if scope == key %}active{% endif %}">
+        {{ label }} {% if q and key != 'all' %}<span class="ms-1 opacity-75">({{ results[key]|length }})</span>{% endif %}
+      </a>
+    {% endfor %}
+  </div>
+
+  {% if not q %}
+    <div class="sc-card p-5 text-center">
+      <i class="bi bi-search fs-1 text-cobalt mb-2"></i>
+      <h5 class="fw-bold">Start exploring Smart Campus</h5>
+      <p class="text-muted-sc mb-0">Try searching for <strong>Computer Science</strong>, <strong>Scholarship</strong>, <strong>Library</strong>, or <strong>Python</strong>.</p>
+    </div>
+  {% elif total_count == 0 %}
+    <div class="sc-card p-5 text-center">
+      <i class="bi bi-inbox fs-1 text-muted-sc mb-2"></i>
+      <h5 class="fw-bold">No matching results for "{{ q }}"</h5>
+      <p class="text-muted-sc mb-0">Try broader keywords or switch the category filter above.</p>
+    </div>
+  {% else %}
+    <p class="small text-muted-sc mb-4">Found <strong>{{ total_count }}</strong> result(s) for <strong>"{{ q }}"</strong>.</p>
+
+    {% if results.departments %}
+      <h5 class="fw-bold mb-3"><i class="bi bi-building text-cobalt me-2"></i>Departments ({{ results.departments|length }})</h5>
+      <div class="row g-3 mb-4">
+        {% for d in results.departments %}
+          <div class="col-md-6">
+            <a href="{{ url_for('departments.detail', slug=d.slug) }}" class="sc-card sc-card-hover p-3 d-block text-decoration-none" style="color:inherit;">
+              <span class="badge bg-warning text-dark mb-1">{{ d.code }}</span>
+              <div class="fw-bold">{{ d.name }}</div>
+              <div class="small text-muted-sc">{{ d.short_desc }}</div>
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if results.notices %}
+      <h5 class="fw-bold mb-3"><i class="bi bi-megaphone text-cobalt me-2"></i>Notices ({{ results.notices|length }})</h5>
+      <div class="sc-card mb-4">
+        {% for n in results.notices %}
+          <a href="{{ url_for('notices.detail', slug=n.slug) }}" class="notice-row d-block text-decoration-none" style="color:inherit;">
+            <span class="sc-pill pill-{{ n.category|lower }} me-2">{{ n.category }}</span>
+            <span class="fw-bold">{{ n.title }}</span>
+            <div class="small text-muted-sc mt-1">{{ n.publish_date|date_fmt }} · {{ n.content[:140] }}...</div>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if results.faculty %}
+      <h5 class="fw-bold mb-3"><i class="bi bi-person-badge text-cobalt me-2"></i>Faculty ({{ results.faculty|length }})</h5>
+      <div class="row g-3 mb-4">
+        {% for f in results.faculty %}
+          <div class="col-md-6">
+            <div class="sc-card p-3 d-flex align-items-center gap-3">
+              <div class="sc-avatar sc-avatar-sm" style="width:46px;height:46px;">{{ f.initials }}</div>
+              <div>
+                <div class="fw-bold">{{ f.name }}</div>
+                <div class="small text-muted-sc">{{ f.designation }} · {{ f.department.name }}</div>
+                <div class="small text-cobalt">{{ f.specialization }}</div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if results.resources %}
+      <h5 class="fw-bold mb-3"><i class="bi bi-journal-text text-cobalt me-2"></i>Student Resources ({{ results.resources|length }})</h5>
+      <div class="row g-3 mb-4">
+        {% for r in results.resources %}
+          <div class="col-md-6">
+            <div class="sc-card p-3 d-flex justify-content-between align-items-center gap-3">
+              <div>
+                <span class="badge bg-primary bg-opacity-10 text-primary mb-1">{{ r.category }}</span>
+                <div class="fw-bold small">{{ r.title }}</div>
+                <div class="text-muted-sc" style="font-size:0.75rem;">{{ r.subject_code }} · {{ r.semester }}</div>
+              </div>
+              <a href="{{ url_for('resources.download_resource', resource_id=r.id) }}" class="btn btn-sm btn-sc-primary">Get</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if results.events %}
+      <h5 class="fw-bold mb-3"><i class="bi bi-calendar-event text-cobalt me-2"></i>College Events ({{ results.events|length }})</h5>
+      <div class="row g-3 mb-4">
+        {% for e in results.events %}
+          <div class="col-md-6">
+            <a href="{{ url_for('events.detail', slug=e.slug) }}" class="sc-card sc-card-hover p-3 d-block text-decoration-none" style="color:inherit;">
+              <span class="badge bg-secondary mb-1">{{ e.category }}</span>
+              <div class="fw-bold">{{ e.title }}</div>
+              <div class="small text-muted-sc">{{ e.event_date|date_fmt }} · {{ e.venue }}</div>
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if results.facilities %}
+      <h5 class="fw-bold mb-3"><i class="bi bi-buildings text-cobalt me-2"></i>Facilities ({{ results.facilities|length }})</h5>
+      <div class="row g-3">
+        {% for fac in results.facilities %}
+          <div class="col-md-6">
+            <a href="{{ url_for('facilities.detail', slug=fac.slug) }}" class="sc-card sc-card-hover p-3 d-block text-decoration-none" style="color:inherit;">
+              <div class="fw-bold">{{ fac.name }}</div>
+              <div class="small text-muted-sc">{{ fac.short_desc }}</div>
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

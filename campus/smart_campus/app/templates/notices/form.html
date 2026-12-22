@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if notice else 'Publish' }} Notice — {{ portal_name }}{% endblock %}
+
+{% block content %}
+<div class="sc-page-header">
+  <div class="container position-relative">
+    <h1 class="font-serif fw-bold mb-0">{{ 'Edit Notice' if notice else 'Publish Official Notice' }}</h1>
+  </div>
+</div>
+<div class="container py-4">
+  <div class="sc-card p-4 p-md-5 mx-auto" style="max-width:780px;">
+    <form method="post" enctype="multipart/form-data">
+      {{ form.hidden_tag() }}
+      <div class="row g-3">
+        <div class="col-12">
+          {{ form.title.label(class="form-label small fw-semibold") }}
+          {{ form.title(class="form-control", placeholder="Concise, informative notice headline") }}
+          {% for err in form.title.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          {{ form.category.label(class="form-label small fw-semibold") }}
+          {{ form.category(class="form-select") }}
+        </div>
+        <div class="col-md-6">
+          {{ form.department_id.label(class="form-label small fw-semibold") }}
+          {{ form.department_id(class="form-select") }}
+        </div>
+        <div class="col-md-6">
+          {{ form.publish_date.label(class="form-label small fw-semibold") }}
+          {{ form.publish_date(class="form-control", type="date") }}
+        </div>
+        <div class="col-md-6">
+          {{ form.expiry_date.label(class="form-label small fw-semibold") }}
+          {{ form.expiry_date(class="form-control", type="date") }}
+        </div>
+        <div class="col-12">
+          {{ form.content.label(class="form-label small fw-semibold") }}
+          {{ form.content(class="form-control", rows=7, placeholder="Write the full circular text here...") }}
+          {% for err in form.content.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="col-12">
+          {{ form.attachment.label(class="form-label small fw-semibold") }}
+          {{ form.attachment(class="form-control", accept=".pdf") }}
+          {% if notice and notice.attachment_original_name %}
+            <div class="form-text">Current attachment: {{ notice.attachment_original_name }}</div>
+          {% endif %}
+          {% for err in form.attachment.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="col-12">
+          <div class="form-check form-switch">
+            {{ form.is_important(class="form-check-input") }}
+            {{ form.is_important.label(class="form-check-label fw-semibold small") }}
+          </div>
+        </div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-sc-primary px-4"><i class="bi bi-send me-1"></i>{{ 'Save Changes' if notice else 'Publish Notice' }}</button>
+        <a href="{{ url_for('notices.list_notices') }}" class="btn btn-sc-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

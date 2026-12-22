@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}Academic Calendar — {{ portal_name }}{% endblock %}
+
+{% block content %}
+<div class="sc-page-header">
+  <div class="container position-relative d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+      <nav aria-label="breadcrumb"><ol class="breadcrumb small mb-2"><li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li><li class="breadcrumb-item active">Academic Calendar</li></ol></nav>
+      <h1 class="font-serif fw-bold mb-1">Interactive Academic Calendar</h1>
+      <p class="opacity-75 mb-0">Semester schedules, examinations, assessments, workshops, holidays, and deadlines.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('calendar.export_pdf') }}" class="btn btn-outline-light btn-sm px-3"><i class="bi bi-file-earmark-pdf me-1"></i>Export PDF</a>
+      {% if current_user.is_authenticated and current_user.is_staff %}
+        <a href="{{ url_for('calendar.create_event') }}" class="btn btn-sc-gold btn-sm px-3"><i class="bi bi-plus-lg me-1"></i>Add Event</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="container py-4">
+  <!-- Category Color Legend / Filter -->
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{{ url_for('calendar.view_calendar') }}" class="filter-chip {% if not selected_type %}active{% endif %}">All Events</a>
+    {% for et in event_types %}
+      <a href="{{ url_for('calendar.view_calendar', type=et) }}" class="filter-chip {% if selected_type == et %}active{% endif %}">
+        <span class="rounded-circle me-2" style="width:9px;height:9px;background:{{ type_colors.get(et, '#1d4ed8') }};display:inline-block;"></span>
+        {{ et }}
+      </a>
+    {% endfor %}
+  </div>
+
+  <!-- Interactive Month Grid -->
+  <div class="sc-card p-3 p-md-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <button type="button" class="btn btn-sm btn-sc-outline" id="calPrev"><i class="bi bi-chevron-left"></i> Prev</button>
+      <h4 class="font-serif fw-bold mb-0" id="calMonthTitle">Loading...</h4>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-sm btn-sc-outline" id="calToday">Today</button>
+        <button type="button" class="btn btn-sm btn-sc-outline" id="calNext">Next <i class="bi bi-chevron-right"></i></button>
+      </div>
+    </div>
+    <div class="sc-cal-grid" id="calGrid"></div>
+  </div>
+
+  <!-- Complete Schedule Table -->
+  <h4 class="font-serif fw-bold mb-3">Academic Schedule List ({{ events|length }})</h4>
+  <div class="sc-card table-responsive">
+    <table class="table table-sc mb-0">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Category</th>
+          <th>Event Title</th>
+          <th>Scope</th>
+          <th>Term</th>
+          {% if current_user.is_authenticated and current_user.is_admin %}<th class="text-end">Actions</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for ev in events %}
+          <tr>
+            <td class="small fw-semibold text-nowrap">
+              {{ ev.start_date|date_fmt('%d %b %Y') }}
+              {% if ev.end_date and ev.end_date != ev.start_date %}
+                <span class="text-muted-sc">→ {{ ev.end_date|date_fmt('%d %b') }}</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge text-white" style="background:{{ ev.effective_color }};">{{ ev.event_type }}</span>
+            </td>
+            <td>
+              <div class="fw-bold small">{{ ev.title }}</div>
+              {% if ev.description %}<div class="text-muted-sc" style="font-size:0.75rem;">{{ ev.description }}</div>{% endif %}
+            </td>
+            <td class="small">{{ ev.department.code if ev.department else 'All' }}</td>
+            <td class="small text-muted-sc">{{ ev.academic_term }}</td>
+            {% if current_user.is_authenticated and current_user.is_admin %}
+              <td class="text-end text-nowrap">
+                <a href="{{ url_for('calendar.edit_event', event_id=ev.id) }}" class="btn btn-sm btn-sc-outline py-1 px-2"><i class="bi bi-pencil"></i></a>
+                <form method="post" action="{{ url_for('calendar.delete_event', event_id=ev.id) }}" class="d-inline" data-confirm="Remove this calendar entry?">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2"><i class="bi bi-trash"></i></button>
+                </form>
+              </td>
+            {% endif %}
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center py-4 text-muted-sc">No calendar events found for this filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Event Detail Modal -->
+<div class="modal fade" id="calEventModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content p-2">
+      <div class="modal-header border-0">
+        <div>
+          <span class="badge text-white mb-1" id="ceType"></span>
+          <h5 class="modal-title fw-bold mb-0" id="ceTitle"></h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body pt-0">
+        <div class="small text-muted-sc mb-2"><i class="bi bi-calendar3 me-1"></i><span id="ceDates"></span> · <span id="ceDept"></span></div>
+        <p class="small mb-0" id="ceDesc"></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const apiUrl = "{{ url_for('calendar.api_events', type=selected_type) }}";
+  const grid = document.getElementById("calGrid");
+  const titleEl = document.getElementById("calMonthTitle");
+  const modal = new bootstrap.Modal(document.getElementById("calEventModal"));
+  let current = new Date();
+  let allEvents = [];
+
+  const render = () => {
+    const year = current.getFullYear();
+    const month = current.getMonth();
+    const monthName = current.toLocaleString("en-US", { month: "long", year: "numeric" });
+    titleEl.textContent = monthName;
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const prevDays = new Date(year, month, 0).getDate();
+    const todayIso = new Date().toISOString().slice(0, 10);
+
+    let html = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d => `<div class="sc-cal-head">${d}</div>`).join("");
+
+    const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+    for (let i = 0; i < totalCells; i++) {
+      let dayNum, cellDate, muted = false;
+      if (i < firstDay) {
+        dayNum = prevDays - firstDay + i + 1;
+        cellDate = new Date(year, month - 1, dayNum);
+        muted = true;
+      } else if (i >= firstDay + daysInMonth) {
+        dayNum = i - (firstDay + daysInMonth) + 1;
+        cellDate = new Date(year, month + 1, dayNum);
+        muted = true;
+      } else {
+        dayNum = i - firstDay + 1;
+        cellDate = new Date(year, month, dayNum);
+      }
+      const iso = `${cellDate.getFullYear()}-${String(cellDate.getMonth()+1).padStart(2,'0')}-${String(cellDate.getDate()).padStart(2,'0')}`;
+      const isToday = iso === todayIso;
+      const dayEvents = allEvents.filter(ev => iso >= ev.start_date && iso <= ev.end_date);
+      const dots = dayEvents.slice(0, 3).map(ev =>
+        `<div class="sc-cal-event-dot" style="background:${ev.color}" data-ev-id="${ev.id}" title="${ev.title}">${ev.title}</div>`
+      ).join("");
+      const extra = dayEvents.length > 3 ? `<div class="text-muted-sc" style="font-size:0.6rem;">+${dayEvents.length - 3} more</div>` : "";
+      html += `<div class="sc-cal-cell ${muted?'muted':''} ${isToday?'today':''}">
+        <span class="sc-cal-day">${dayNum}</span>${dots}${extra}
+      </div>`;
+    }
+    grid.innerHTML = html;
+
+    grid.querySelectorAll("[data-ev-id]").forEach(el => {
+      el.addEventListener("click", () => {
+        const ev = allEvents.find(x => String(x.id) === el.getAttribute("data-ev-id"));
+        if (!ev) return;
+        document.getElementById("ceType").textContent = ev.event_type;
+        document.getElementById("ceType").style.background = ev.color;
+        document.getElementById("ceTitle").textContent = ev.title;
+        document.getElementById("ceDates").textContent = ev.start_date === ev.end_date ? ev.start_date : `${ev.start_date} → ${ev.end_date}`;
+        document.getElementById("ceDept").textContent = ev.department;
+        document.getElementById("ceDesc").textContent = ev.description || "Official academic calendar milestone.";
+        modal.show();
+      });
+    });
+  };
+
+  fetch(apiUrl)
+    .then(r => r.json())
+    .then(data => { allEvents = data; render(); })
+    .catch(() => render());
+
+  document.getElementById("calPrev").onclick = () => { current.setMonth(current.getMonth() - 1); render(); };
+  document.getElementById("calNext").onclick = () => { current.setMonth(current.getMonth() + 1); render(); };
+  document.getElementById("calToday").onclick = () => { current = new Date(); render(); };
+});
+</script>
+{% endblock %}

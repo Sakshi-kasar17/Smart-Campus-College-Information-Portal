@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Notifications — {{ portal_name }}{% endblock %}
+
+{% block content %}
+<div class="sc-page-header">
+  <div class="container position-relative d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+      <h1 class="font-serif fw-bold mb-1">Notification Center</h1>
+      <p class="opacity-75 mb-0">Stay updated on new notices, exam timetables, calendar changes, and study materials.</p>
+    </div>
+    <form method="post" action="{{ url_for('main.mark_all_notifications_read') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-sc-gold"><i class="bi bi-check2-all me-1"></i>Mark All Read</button>
+    </form>
+  </div>
+</div>
+
+<div class="container py-4">
+  <div class="sc-card overflow-hidden">
+    {% for item in notifications %}
+      {% set n = item.notif %}
+      <div class="notice-row d-flex align-items-start gap-3 {% if not item.is_read %}border-start border-4 border-primary{% endif %}" style="{% if not item.is_read %}background: var(--sc-cobalt-soft);{% endif %}">
+        <div class="sc-kpi-icon flex-shrink-0" style="width:44px;height:44px;background:var(--sc-surface);color:var(--sc-cobalt);border:1px solid var(--sc-border);font-size:1.1rem;">
+          <i class="bi {% if n.notif_type == 'exam' %}bi-file-earmark-text{% elif n.notif_type == 'calendar' %}bi-calendar-event{% elif n.notif_type == 'event' %}bi-stars{% elif n.notif_type == 'resource' %}bi-journal-arrow-down{% else %}bi-megaphone{% endif %}"></i>
+        </div>
+        <div class="flex-grow-1">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+            <div class="fw-bold">
+              {{ n.title }}
+              {% if not item.is_read %}<span class="badge bg-primary ms-1">New</span>{% endif %}
+            </div>
+            <small class="text-muted-sc"><i class="bi bi-clock me-1"></i>{{ n.created_at|time_ago }}</small>
+          </div>
+          <p class="small text-muted-sc mb-2">{{ n.message }}</p>
+          <form method="post" action="{{ url_for('main.mark_notification_read', notif_id=n.id) }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-sc-outline py-1 px-2">
+              {% if n.link_url %}Open & Mark Read →{% else %}Mark as Read{% endif %}
+            </button>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <div class="p-5 text-center text-muted-sc">No notifications yet.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

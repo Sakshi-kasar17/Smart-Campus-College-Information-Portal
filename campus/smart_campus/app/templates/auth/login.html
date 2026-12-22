@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Sign In — {{ portal_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center align-items-center g-4">
+    <div class="col-lg-5">
+      <div class="sc-card p-4 p-md-5 shadow-md">
+        <div class="text-center mb-4">
+          <div class="sc-brand-mark mx-auto mb-3" style="width:52px;height:52px;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L3 7l9 5 9-5-9-5z" fill="#e0ad53"/>
+              <path d="M5 10.5v5.2C5 18 8.2 20 12 20s7-2 7-4.3v-5.2l-7 3.8-7-3.8z" fill="#fff"/>
+            </svg>
+          </div>
+          <h3 class="font-serif fw-bold mb-1">Welcome Back</h3>
+          <p class="small text-muted-sc mb-0">Sign in to your Smart Campus account</p>
+        </div>
+
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.identifier.label(class="form-label small fw-semibold") }}
+            {{ form.identifier(class="form-control", id="identifier", placeholder="e.g. admin, faculty, or student") }}
+            {% for err in form.identifier.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            {{ form.password.label(class="form-label small fw-semibold") }}
+            {{ form.password(class="form-control", id="password", placeholder="Enter your password") }}
+            {% for err in form.password.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="form-check">
+              {{ form.remember_me(class="form-check-input") }}
+              {{ form.remember_me.label(class="form-check-label small text-muted-sc") }}
+            </div>
+          </div>
+          <button type="submit" class="btn btn-sc-primary w-100 py-2 mb-3">
+            <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+          </button>
+        </form>
+
+        <div class="text-center small text-muted-sc">
+          New student? <a href="{{ url_for('auth.register') }}" class="fw-bold text-cobalt text-decoration-none">Create Student Account</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Demo Accounts Helper Card -->
+    <div class="col-lg-5">
+      <div class="sc-card p-4" style="background: var(--sc-surface-alt);">
+        <span class="sc-eyebrow">Project Demonstration</span>
+        <h5 class="font-serif fw-bold mb-2">Quick Demo Credentials</h5>
+        <p class="small text-muted-sc mb-3">Click any role below to auto-fill credentials and explore role-based access control.</p>
+        <div class="d-grid gap-2">
+          <button type="button" class="btn btn-sc-outline text-start d-flex justify-content-between align-items-center p-3" data-demo-user="admin" data-demo-pass="Admin@123">
+            <div>
+              <div class="fw-bold small"><span class="badge bg-danger me-2">ADMIN</span>Dr. Siddharth Rao</div>
+              <div class="text-muted-sc" style="font-size:0.75rem;">User: <code>admin</code> · Pass: <code>Admin@123</code></div>
+            </div>
+            <i class="bi bi-arrow-left-circle text-cobalt"></i>
+          </button>
+          <button type="button" class="btn btn-sc-outline text-start d-flex justify-content-between align-items-center p-3" data-demo-user="faculty" data-demo-pass="Faculty@123">
+            <div>
+              <div class="fw-bold small"><span class="badge bg-primary me-2">FACULTY</span>Dr. Ananya Deshmukh</div>
+              <div class="text-muted-sc" style="font-size:0.75rem;">User: <code>faculty</code> · Pass: <code>Faculty@123</code></div>
+            </div>
+            <i class="bi bi-arrow-left-circle text-cobalt"></i>
+          </button>
+          <button type="button" class="btn btn-sc-outline text-start d-flex justify-content-between align-items-center p-3" data-demo-user="student" data-demo-pass="Student@123">
+            <div>
+              <div class="fw-bold small"><span class="badge bg-success me-2">STUDENT</span>Aarav Sharma</div>
+              <div class="text-muted-sc" style="font-size:0.75rem;">User: <code>student</code> · Pass: <code>Student@123</code></div>
+            </div>
+            <i class="bi bi-arrow-left-circle text-cobalt"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

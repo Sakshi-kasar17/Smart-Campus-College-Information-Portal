@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if resource else 'Upload' }} Resource — {{ portal_name }}{% endblock %}
+
+{% block content %}
+<div class="sc-page-header">
+  <div class="container position-relative"><h1 class="font-serif fw-bold mb-0">{{ 'Edit Resource' if resource else 'Upload Student Resource' }}</h1></div>
+</div>
+<div class="container py-4">
+  <div class="sc-card p-4 p-md-5 mx-auto" style="max-width:740px;">
+    <form method="post" enctype="multipart/form-data">
+      {{ form.hidden_tag() }}
+      <div class="row g-3">
+        <div class="col-12">{{ form.title.label(class="form-label small fw-semibold") }}{{ form.title(class="form-control") }}</div>
+        <div class="col-md-4">{{ form.category.label(class="form-label small fw-semibold") }}{{ form.category(class="form-select") }}</div>
+        <div class="col-md-4">{{ form.department_id.label(class="form-label small fw-semibold") }}{{ form.department_id(class="form-select") }}</div>
+        <div class="col-md-4">{{ form.semester.label(class="form-label small fw-semibold") }}{{ form.semester(class="form-select") }}</div>
+        <div class="col-md-4">{{ form.subject_code.label(class="form-label small fw-semibold") }}{{ form.subject_code(class="form-control", placeholder="CS-301") }}</div>
+        <div class="col-md-8">{{ form.external_url.label(class="form-label small fw-semibold") }}{{ form.external_url(class="form-control", placeholder="https://... (leave blank if uploading file)") }}</div>
+        <div class="col-12">{{ form.description.label(class="form-label small fw-semibold") }}{{ form.description(class="form-control", rows=3) }}</div>
+        <div class="col-12">
+          {{ form.file.label(class="form-label small fw-semibold") }}
+          {{ form.file(class="form-control") }}
+          {% if resource and resource.file_original_name %}<div class="form-text">Current file: {{ resource.file_original_name }}</div>{% endif %}
+        </div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-sc-primary px-4"><i class="bi bi-cloud-arrow-up me-1"></i>Save Resource</button>
+        <a href="{{ url_for('resources.list_resources') }}" class="btn btn-sc-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

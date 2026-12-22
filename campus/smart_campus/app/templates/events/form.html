@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if event else 'Add' }} Event — {{ portal_name }}{% endblock %}
+
+{% block content %}
+<div class="sc-page-header">
+  <div class="container position-relative"><h1 class="font-serif fw-bold mb-0">{{ 'Edit College Event' if event else 'Create College Event' }}</h1></div>
+</div>
+<div class="container py-4">
+  <div class="sc-card p-4 p-md-5 mx-auto" style="max-width:780px;">
+    <form method="post" enctype="multipart/form-data">
+      {{ form.hidden_tag() }}
+      <div class="row g-3">
+        <div class="col-12">{{ form.title.label(class="form-label small fw-semibold") }}{{ form.title(class="form-control") }}</div>
+        <div class="col-md-4">{{ form.category.label(class="form-label small fw-semibold") }}{{ form.category(class="form-select") }}</div>
+        <div class="col-md-4">{{ form.status.label(class="form-label small fw-semibold") }}{{ form.status(class="form-select") }}</div>
+        <div class="col-md-4">{{ form.department_id.label(class="form-label small fw-semibold") }}{{ form.department_id(class="form-select") }}</div>
+        <div class="col-md-4">{{ form.event_date.label(class="form-label small fw-semibold") }}{{ form.event_date(class="form-control", type="date") }}</div>
+        <div class="col-md-4">{{ form.event_time.label(class="form-label small fw-semibold") }}{{ form.event_time(class="form-control", placeholder="10:00 AM – 4:00 PM") }}</div>
+        <div class="col-md-4">{{ form.organizer.label(class="form-label small fw-semibold") }}{{ form.organizer(class="form-control") }}</div>
+        <div class="col-md-8">{{ form.venue.label(class="form-label small fw-semibold") }}{{ form.venue(class="form-control") }}</div>
+        <div class="col-md-4">{{ form.image.label(class="form-label small fw-semibold") }}{{ form.image(class="form-control") }}</div>
+        <div class="col-12">{{ form.description.label(class="form-label small fw-semibold") }}{{ form.description(class="form-control", rows=4) }}</div>
+        <div class="col-12">{{ form.highlights.label(class="form-label small fw-semibold") }}{{ form.highlights(class="form-control", rows=3) }}</div>
+        <div class="col-12"><div class="form-check form-switch">{{ form.is_featured(class="form-check-input") }}{{ form.is_featured.label(class="form-check-label small fw-semibold") }}</div></div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-sc-primary px-4">Save Event</button>
+        <a href="{{ url_for('events.list_events') }}" class="btn btn-sc-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if facility else 'Add' }} Facility — {{ portal_name }}{% endblock %}
+
+{% block content %}
+<div class="sc-page-header">
+  <div class="container position-relative"><h1 class="font-serif fw-bold mb-0">{{ 'Edit Facility' if facility else 'Add Campus Facility' }}</h1></div>
+</div>
+<div class="container py-4">
+  <div class="sc-card p-4 p-md-5 mx-auto" style="max-width:760px;">
+    <form method="post" enctype="multipart/form-data">
+      {{ form.hidden_tag() }}
+      <div class="row g-3">
+        <div class="col-md-8">{{ form.name.label(class="form-label small fw-semibold") }}{{ form.name(class="form-control") }}</div>
+        <div class="col-md-4">{{ form.category.label(class="form-label small fw-semibold") }}{{ form.category(class="form-select") }}</div>
+        <div class="col-12">{{ form.short_desc.label(class="form-label small fw-semibold") }}{{ form.short_desc(class="form-control") }}</div>
+        <div class="col-12">{{ form.description.label(class="form-label small fw-semibold") }}{{ form.description(class="form-control", rows=4) }}</div>
+        <div class="col-12">{{ form.amenities.label(class="form-label small fw-semibold") }}{{ form.amenities(class="form-control", rows=4) }}</div>
+        <div class="col-md-6">{{ form.operating_hours.label(class="form-label small fw-semibold") }}{{ form.operating_hours(class="form-control") }}</div>
+        <div class="col-md-6">{{ form.location.label(class="form-label small fw-semibold") }}{{ form.location(class="form-control") }}</div>
+        <div class="col-md-4">{{ form.capacity.label(class="form-label small fw-semibold") }}{{ form.capacity(class="form-control") }}</div>
+        <div class="col-md-4">{{ form.contact_person.label(class="form-label small fw-semibold") }}{{ form.contact_person(class="form-control") }}</div>
+        <div class="col-md-4">{{ form.image.label(class="form-label small fw-semibold") }}{{ form.image(class="form-control") }}</div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-sc-primary px-4">Save Facility</button>
+        <a href="{{ url_for('facilities.list_facilities') }}" class="btn btn-sc-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Events & Highlights — {{ portal_name }}{% endblock %}
+
+{% block content %}
+<div class="sc-page-header">
+  <div class="container position-relative d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+      <nav aria-label="breadcrumb"><ol class="breadcrumb small mb-2"><li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li><li class="breadcrumb-item active">Events</li></ol></nav>
+      <h1 class="font-serif fw-bold mb-1">Events, Fests & Highlights</h1>
+      <p class="opacity-75 mb-0">Technical hackathons, cultural festivals, sports meets, workshops, guest lectures, and achievements.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('events.gallery') }}" class="btn btn-outline-light btn-sm px-3"><i class="bi bi-images me-1"></i>Photo Gallery</a>
+      {% if current_user.is_authenticated and current_user.is_staff %}
+        <a href="{{ url_for('events.create_event') }}" class="btn btn-sc-gold btn-sm px-3"><i class="bi bi-plus-lg me-1"></i>Add Event</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="container py-4">
+  <div class="sc-card p-3 mb-4">
+    <form method="get" class="row g-2">
+      <div class="col-md-8"><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search events, venues, or topics..."></div>
+      <input type="hidden" name="category" value="{{ selected_category }}">
+      <div class="col-md-2"><button type="submit" class="btn btn-sc-primary w-100">Search</button></div>
+      <div class="col-md-2"><a href="{{ url_for('events.list_events') }}" class="btn btn-sc-outline w-100">Reset</a></div>
+    </form>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{{ url_for('events.list_events', q=q) }}" class="filter-chip {% if not selected_category %}active{% endif %}">All Categories</a>
+    {% for cat in categories %}
+      <a href="{{ url_for('events.list_events', category=cat, q=q) }}" class="filter-chip {% if selected_category == cat %}active{% endif %}">{{ cat }}</a>
+    {% endfor %}
+  </div>
+
+  <!-- Upcoming Events -->
+  <h3 class="font-serif fw-bold mb-3">Upcoming Events ({{ upcoming|length }})</h3>
+  <div class="row g-4 mb-5">
+    {% for ev in upcoming %}
+      <div class="col-md-6 col-lg-4">
+        <div class="sc-card sc-card-hover h-100 d-flex flex-column">
+          <div class="sc-card-img-wrap">
+            <img src="{{ url_for('static', filename=ev.image_url or 'images/event_techfest.jpg') }}" alt="{{ ev.title }}" loading="lazy">
+            <span class="sc-img-badge sc-img-badge-gold">{{ ev.category }}</span>
+          </div>
+          <div class="p-4 d-flex flex-column flex-grow-1">
+            <div class="small text-cobalt fw-bold mb-1"><i class="bi bi-calendar3 me-1"></i>{{ ev.event_date|date_fmt('%d %B %Y') }}</div>
+            <h5 class="fw-bold mb-2">{{ ev.title }}</h5>
+            <p class="small text-muted-sc flex-grow-1">{{ ev.description[:120] }}...</p>
+            <div class="small text-muted-sc mb-3"><i class="bi bi-geo-alt me-1 text-gold"></i>{{ ev.venue }}</div>
+            <a href="{{ url_for('events.detail', slug=ev.slug) }}" class="btn btn-sm btn-sc-primary w-100">View Event Details →</a>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="col-12"><div class="sc-card p-4 text-center text-muted-sc">No upcoming events in this filter.</div></div>
+    {% endfor %}
+  </div>
+
+  <!-- Completed Events -->
+  <h3 class="font-serif fw-bold mb-3">Completed Events & Achievements ({{ completed|length }})</h3>
+  <div class="row g-4">
+    {% for ev in completed %}
+      <div class="col-md-6 col-lg-4">
+        <div class="sc-card sc-card-hover h-100 d-flex flex-column opacity-90">
+          <div class="sc-card-img-wrap">
+            <img src="{{ url_for('static', filename=ev.image_url or 'images/event_techfest.jpg') }}" alt="{{ ev.title }}" loading="lazy">
+            <span class="sc-img-badge">{{ ev.category }} · Completed</span>
+          </div>
+          <div class="p-4 d-flex flex-column flex-grow-1">
+            <div class="small text-muted-sc fw-semibold mb-1">{{ ev.event_date|date_fmt('%d %B %Y') }}</div>
+            <h6 class="fw-bold mb-2">{{ ev.title }}</h6>
+            <p class="small text-muted-sc flex-grow-1">{{ ev.description[:110] }}...</p>
+            <a href="{{ url_for('events.detail', slug=ev.slug) }}" class="btn btn-sm btn-sc-outline w-100">Read Highlights →</a>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="col-12"><div class="sc-card p-4 text-center text-muted-sc">No completed events recorded yet.</div></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

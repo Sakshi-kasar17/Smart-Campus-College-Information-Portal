@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}My Profile — {{ portal_name }}{% endblock %}
+
+{% block content %}
+<div class="sc-page-header">
+  <div class="container position-relative d-flex align-items-center gap-3">
+    <div class="sc-avatar" style="width:74px;height:74px;font-size:1.6rem;">{{ current_user.initials }}</div>
+    <div>
+      <span class="badge bg-warning text-dark text-uppercase mb-1">{{ current_user.role }}</span>
+      <h1 class="font-serif fw-bold mb-0">{{ current_user.full_name }}</h1>
+      <div class="opacity-75 small">{{ current_user.email }}{% if current_user.department %} · {{ current_user.department.name }}{% endif %}</div>
+    </div>
+  </div>
+</div>
+
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="sc-card p-4">
+        <h6 class="fw-bold mb-3">Account Details</h6>
+        <ul class="list-unstyled small d-grid gap-2 mb-3">
+          <li><strong>Username:</strong> {{ current_user.username }}</li>
+          <li><strong>Role:</strong> <span class="text-capitalize">{{ current_user.role }}</span></li>
+          <li><strong>ID Number:</strong> {{ current_user.roll_or_emp_id or '—' }}</li>
+          <li><strong>Department:</strong> {{ current_user.department.name if current_user.department else 'All / General' }}</li>
+          <li><strong>Phone:</strong> {{ current_user.phone or '—' }}</li>
+          <li><strong>Last Login:</strong> {{ current_user.last_login|date_fmt('%d %b %Y, %I:%M %p') if current_user.last_login else 'Current session' }}</li>
+        </ul>
+        <div class="d-grid gap-2">
+          {% if current_user.is_admin %}
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-sc-primary btn-sm">Open Admin Dashboard</a>
+          {% endif %}
+          {% if current_user.is_staff %}
+            <a href="{{ url_for('notices.create_notice') }}" class="btn btn-sc-outline btn-sm">Publish Notice</a>
+            <a href="{{ url_for('resources.create_resource') }}" class="btn btn-sc-outline btn-sm">Upload Study Material</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      {% if current_user.is_staff %}
+        <div class="sc-card p-4 mb-4">
+          <h6 class="fw-bold mb-3">My Published Notices ({{ my_notices|length }})</h6>
+          {% for n in my_notices %}
+            <div class="d-flex justify-content-between align-items-center py-2 border-bottom" style="border-color:var(--sc-border)!important;">
+              <a href="{{ url_for('notices.detail', slug=n.slug) }}" class="fw-semibold small text-decoration-none text-cobalt">{{ n.title }}</a>
+              <span class="small text-muted-sc">{{ n.publish_date|date_fmt }}</span>
+            </div>
+          {% else %}
+            <p class="small text-muted-sc mb-0">No notices published yet.</p>
+          {% endfor %}
+        </div>
+        <div class="sc-card p-4">
+          <h6 class="fw-bold mb-3">My Uploaded Resources ({{ my_resources|length }})</h6>
+          {% for r in my_resources %}
+            <div class="d-flex justify-content-between align-items-center py-2 border-bottom" style="border-color:var(--sc-border)!important;">
+              <span class="small fw-semibold">{{ r.title }}</span>
+              <span class="badge bg-secondary">{{ r.download_count }} downloads</span>
+            </div>
+          {% else %}
+            <p class="small text-muted-sc mb-0">No resources uploaded yet.</p>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="sc-card p-4">
+          <h5 class="font-serif fw-bold mb-2">Student Quick Links</h5>
+          <p class="small text-muted-sc mb-4">Everything you need for the semester in one place.</p>
+          <div class="row g-3">
+            <div class="col-sm-6"><a href="{{ url_for('notices.list_notices') }}" class="sc-card sc-card-hover p-3 d-block text-decoration-none" style="color:inherit;"><i class="bi bi-megaphone text-cobalt fs-4"></i><div class="fw-bold mt-2">Notice Board</div><div class="small text-muted-sc">Exam & campus circulars</div></a></div>
+            <div class="col-sm-6"><a href="{{ url_for('resources.list_resources') }}" class="sc-card sc-card-hover p-3 d-block text-decoration-none" style="color:inherit;"><i class="bi bi-journal-arrow-down text-gold fs-4"></i><div class="fw-bold mt-2">Resource Center</div><div class="small text-muted-sc">Syllabus & question papers</div></a></div>
+            <div class="col-sm-6"><a href="{{ url_for('calendar.view_calendar') }}" class="sc-card sc-card-hover p-3 d-block text-decoration-none" style="color:inherit;"><i class="bi bi-calendar-event text-cobalt fs-4"></i><div class="fw-bold mt-2">Academic Calendar</div><div class="small text-muted-sc">Deadlines & exam dates</div></a></div>
+            <div class="col-sm-6"><a href="{{ url_for('events.list_events') }}" class="sc-card sc-card-hover p-3 d-block text-decoration-none" style="color:inherit;"><i class="bi bi-stars text-gold fs-4"></i><div class="fw-bold mt-2">College Events</div><div class="small text-muted-sc">Hackathons, sports & fests</div></a></div>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}{{ dept.name }} — {{ portal_name }}{% endblock %}
+
+{% block content %}
+<div class="sc-page-header">
+  <div class="container position-relative d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+    <div>
+      <nav aria-label="breadcrumb"><ol class="breadcrumb small mb-2"><li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li><li class="breadcrumb-item"><a href="{{ url_for('departments.list_departments') }}">Departments</a></li><li class="breadcrumb-item active">{{ dept.code }}</li></ol></nav>
+      <span class="badge bg-warning text-dark mb-2">{{ dept.code }} · Est. {{ dept.established_year }}</span>
+      <h1 class="font-serif fw-bold mb-1">Department of {{ dept.name }}</h1>
+      <p class="opacity-75 mb-0">{{ dept.location_building }} · {{ dept.student_count }} Students</p>
+    </div>
+    {% if can_edit %}
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('departments.edit_department', dept_id=dept.id) }}" class="btn btn-sc-gold btn-sm"><i class="bi bi-pencil me-1"></i>Edit Department</a>
+        {% if current_user.is_admin %}
+          <form method="post" action="{{ url_for('departments.delete_department', dept_id=dept.id) }}" data-confirm="Delete department {{ dept.name }} and its faculty records?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></button>
+          </form>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="sc-card overflow-hidden mb-4">
+        <img src="{{ url_for('static', filename=dept.image_url) }}" alt="{{ dept.name }}" class="w-100" style="max-height:340px;object-fit:cover;">
+        <div class="p-4">
+          <h4 class="font-serif fw-bold mb-3">About the Department</h4>
+          <p class="mb-0" style="white-space: pre-line;">{{ dept.description }}</p>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <div class="sc-card p-4 h-100 border-top border-4 border-primary">
+            <h6 class="fw-bold text-cobalt text-uppercase small mb-2"><i class="bi bi-eye me-1"></i>Vision</h6>
+            <p class="small mb-0">{{ dept.vision or 'Advancing academic inquiry and ethical leadership.' }}</p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="sc-card p-4 h-100 border-top border-4 border-warning">
+            <h6 class="fw-bold text-gold text-uppercase small mb-2"><i class="bi bi-compass me-1"></i>Mission</h6>
+            <p class="small mb-0">{{ dept.mission or 'Delivering rigorous curricula and hands-on learning.' }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4 mb-4">
+        <div class="col-md-6">
+          <div class="sc-card p-4 h-100">
+            <h5 class="fw-bold mb-3"><i class="bi bi-mortarboard text-cobalt me-2"></i>Courses Offered</h5>
+            <ul class="list-unstyled small d-grid gap-2 mb-0">
+              {% for c in dept.courses_list() %}
+                <li><i class="bi bi-check-circle-fill text-success me-2"></i>{{ c }}</li>
+              {% else %}
+                <li class="text-muted-sc">Curriculum details available from office.</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="sc-card p-4 h-100">
+            <h5 class="fw-bold mb-3"><i class="bi bi-cpu text-gold me-2"></i>Laboratories</h5>
+            <ul class="list-unstyled small d-grid gap-2 mb-0">
+              {% for lab in dept.labs_list() %}
+                <li><i class="bi bi-diamond-fill text-gold me-2" style="font-size:0.65rem;"></i>{{ lab }}</li>
+              {% else %}
+                <li class="text-muted-sc">Shared campus laboratories available.</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      {% if dept.achievements_list() %}
+        <div class="sc-card p-4 mb-4">
+          <h5 class="fw-bold mb-3"><i class="bi bi-trophy-fill text-gold me-2"></i>Department Achievements</h5>
+          <div class="row g-2">
+            {% for ach in dept.achievements_list() %}
+              <div class="col-md-6"><div class="p-3 rounded-3 small fw-semibold" style="background:var(--sc-surface-alt);">{{ ach }}</div></div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      <h4 class="font-serif fw-bold mb-3">Faculty Members ({{ faculty_list|length }})</h4>
+      <div class="row g-3">
+        {% for f in faculty_list %}
+          <div class="col-md-6">
+            <div class="sc-card p-3 d-flex gap-3 align-items-center h-100">
+              <div class="sc-avatar" style="width:54px;height:54px;font-size:1.1rem;">{{ f.initials }}</div>
+              <div class="min-w-0">
+                <div class="fw-bold small">{{ f.name }} {% if f.is_hod %}<span class="badge bg-warning text-dark">HOD</span>{% endif %}</div>
+                <div class="text-muted-sc" style="font-size:0.75rem;">{{ f.designation }}</div>
+                <div class="text-cobalt" style="font-size:0.72rem;">{{ f.qualification }}</div>
+                <div class="text-muted-sc" style="font-size:0.72rem;">{{ f.email }}</div>
+              </div>
+            </div>
+          </div>
+        {% else %}
+          <p class="small text-muted-sc">No faculty records listed yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="sc-card p-4 mb-4">
+        <span class="sc-eyebrow">Head of Department</span>
+        <h5 class="fw-bold mb-1">{{ dept.hod_name }}</h5>
+        <div class="small text-cobalt mb-2">{{ dept.hod_qualification }}</div>
+        {% if dept.hod_message %}<p class="small fst-italic text-muted-sc mb-3">"{{ dept.hod_message }}"</p>{% endif %}
+        <div class="small d-grid gap-1 pt-2 border-top" style="border-color:var(--sc-border)!important;">
+          <div><i class="bi bi-envelope text-gold me-2"></i>{{ dept.hod_email or dept.contact_email }}</div>
+          <div><i class="bi bi-telephone text-gold me-2"></i>{{ dept.contact_phone }}</div>
+          <div><i class="bi bi-geo-alt text-gold me-2"></i>{{ dept.location_building }}</div>
+        </div>
+      </div>
+
+      <div class="sc-card p-4 mb-4">
+        <h6 class="fw-bold mb-3">Department Notices</h6>
+        {% for n in notices %}
+          <a href="{{ url_for('notices.detail', slug=n.slug) }}" class="d-block py-2 border-bottom text-decoration-none small" style="border-color:var(--sc-border)!important;color:inherit;">
+            <div class="fw-semibold">{{ n.title }}</div>
+            <div class="text-muted-sc" style="font-size:0.72rem;">{{ n.publish_date|date_fmt }}</div>
+          </a>
+        {% else %}
+          <p class="small text-muted-sc mb-0">No department-specific notices.</p>
+        {% endfor %}
+      </div>
+
+      <div class="sc-card p-4">
+        <h6 class="fw-bold mb-3">Study Resources</h6>
+        {% for r in resources %}
+          <div class="d-flex justify-content-between align-items-center py-2 border-bottom" style="border-color:var(--sc-border)!important;">
+            <span class="small fw-semibold text-truncate me-2">{{ r.title }}</span>
+            <a href="{{ url_for('resources.download_resource', resource_id=r.id) }}" class="btn btn-sm btn-sc-outline py-0 px-2"><i class="bi bi-download"></i></a>
+          </div>
+        {% else %}
+          <p class="small text-muted-sc mb-0">No resources uploaded yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

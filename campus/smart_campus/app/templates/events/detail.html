@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} — {{ portal_name }}{% endblock %}
+
+{% block content %}
+<div class="sc-page-header">
+  <div class="container position-relative d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+    <div>
+      <nav aria-label="breadcrumb"><ol class="breadcrumb small mb-2"><li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li><li class="breadcrumb-item"><a href="{{ url_for('events.list_events') }}">Events</a></li><li class="breadcrumb-item active">{{ event.category }}</li></ol></nav>
+      <span class="badge bg-warning text-dark mb-2">{{ event.category }} · {{ event.computed_status|capitalize }}</span>
+      <h1 class="font-serif fw-bold mb-1">{{ event.title }}</h1>
+      <div class="small opacity-75"><i class="bi bi-calendar3 me-1"></i>{{ event.event_date|date_fmt('%d %B %Y') }} · {{ event.event_time }} · <i class="bi bi-geo-alt ms-2 me-1"></i>{{ event.venue }}</div>
+    </div>
+    {% if can_manage %}
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('events.edit_event', event_id=event.id) }}" class="btn btn-sc-gold btn-sm"><i class="bi bi-pencil me-1"></i>Edit</a>
+        <form method="post" action="{{ url_for('events.delete_event', event_id=event.id) }}" data-confirm="Delete this event?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="sc-card overflow-hidden mb-4">
+        <img src="{{ url_for('static', filename=event.image_url or 'images/event_techfest.jpg') }}" alt="{{ event.title }}" class="w-100" style="max-height:380px;object-fit:cover;">
+        <div class="p-4">
+          <h4 class="font-serif fw-bold mb-3">Event Overview</h4>
+          <p style="white-space: pre-line;">{{ event.description }}</p>
+          {% if event.highlights_list() %}
+            <h5 class="fw-bold mt-4 mb-3">Key Highlights</h5>
+            <ul class="list-unstyled d-grid gap-2 small mb-0">
+              {% for h in event.highlights_list() %}<li><i class="bi bi-star-fill text-gold me-2"></i>{{ h }}</li>{% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if photos %}
+        <h4 class="font-serif fw-bold mb-3">Event Photo Gallery</h4>
+        <div class="row g-3">
+          {% for p in photos %}
+            <div class="col-sm-6">
+              <div class="sc-gallery-tile" data-lightbox-src="{{ url_for('static', filename=p.image_url) }}" data-lightbox-title="{{ p.title }}" data-lightbox-caption="{{ p.caption }}">
+                <img src="{{ url_for('static', filename=p.image_url) }}" alt="{{ p.title }}">
+                <div class="sc-gallery-caption"><div class="fw-bold small">{{ p.title }}</div></div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="col-lg-4">
+      <div class="sc-card p-4">
+        <h6 class="fw-bold mb-3">Event Information</h6>
+        <ul class="list-unstyled small d-grid gap-2 mb-3">
+          <li><i class="bi bi-calendar-check text-gold me-2"></i><strong>Date:</strong> {{ event.event_date|date_fmt('%d %B %Y') }}</li>
+          <li><i class="bi bi-clock text-gold me-2"></i><strong>Time:</strong> {{ event.event_time }}</li>
+          <li><i class="bi bi-geo-alt text-gold me-2"></i><strong>Venue:</strong> {{ event.venue }}</li>
+          <li><i class="bi bi-people text-gold me-2"></i><strong>Organizer:</strong> {{ event.organizer }}</li>
+          <li><i class="bi bi-building text-gold me-2"></i><strong>Department:</strong> {{ event.department.name if event.department else 'All Departments' }}</li>
+        </ul>
+        <a href="{{ url_for('events.list_events') }}" class="btn btn-sm btn-sc-outline w-100">← Back to Events</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Academic Departments — {{ portal_name }}{% endblock %}
+
+{% block content %}
+<div class="sc-page-header">
+  <div class="container position-relative d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+      <nav aria-label="breadcrumb"><ol class="breadcrumb small mb-2"><li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li><li class="breadcrumb-item active">Departments</li></ol></nav>
+      <h1 class="font-serif fw-bold mb-1">Academic Departments</h1>
+      <p class="opacity-75 mb-0">Explore programs, faculty, laboratories, vision, mission, and achievements.</p>
+    </div>
+    {% if current_user.is_authenticated and current_user.is_admin %}
+      <a href="{{ url_for('departments.create_department') }}" class="btn btn-sc-gold"><i class="bi bi-plus-lg me-1"></i>Add Department</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row g-4">
+    {% for dept in departments %}
+      <div class="col-md-6 col-lg-4">
+        <div class="sc-card sc-card-hover h-100 d-flex flex-column">
+          <div class="sc-card-img-wrap">
+            <img src="{{ url_for('static', filename=dept.image_url) }}" alt="{{ dept.name }}">
+            <span class="sc-img-badge sc-img-badge-gold">{{ dept.code }} · Est. {{ dept.established_year }}</span>
+          </div>
+          <div class="p-4 d-flex flex-column flex-grow-1">
+            <h4 class="font-serif fw-bold mb-2">{{ dept.name }}</h4>
+            <p class="small text-muted-sc flex-grow-1">{{ dept.short_desc }}</p>
+            <div class="small mb-3">
+              <div><i class="bi bi-person-badge text-gold me-1"></i><strong>HOD:</strong> {{ dept.hod_name }}</div>
+              <div><i class="bi bi-building text-cobalt me-1"></i>{{ dept.location_building }}</div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top" style="border-color:var(--sc-border)!important;">
+              <span class="small text-muted-sc">{{ dept.student_count }} Students · {{ dept.faculty_members.count() }} Faculty</span>
+              <a href="{{ url_for('departments.detail', slug=dept.slug) }}" class="btn btn-sm btn-sc-primary">Explore →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

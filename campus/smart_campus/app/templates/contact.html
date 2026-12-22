@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Contact Us — {{ portal_name }}{% endblock %}
+
+{% block content %}
+<div class="sc-page-header">
+  <div class="container position-relative">
+    <h1 class="font-serif fw-bold mb-1">Contact {{ college_name }}</h1>
+    <p class="opacity-75 mb-0">Reach campus administration, admissions, or department offices directly.</p>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row g-4 mb-5">
+    <div class="col-md-4">
+      <div class="sc-card p-4 h-100 text-center">
+        <div class="sc-kpi-icon mx-auto mb-3" style="background:var(--sc-cobalt-soft);color:var(--sc-cobalt);"><i class="bi bi-geo-alt-fill"></i></div>
+        <h6 class="fw-bold">Campus Address</h6>
+        <p class="small text-muted-sc mb-0">{{ college_address }}</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="sc-card p-4 h-100 text-center">
+        <div class="sc-kpi-icon mx-auto mb-3" style="background:var(--sc-gold-soft);color:var(--sc-gold);"><i class="bi bi-telephone-fill"></i></div>
+        <h6 class="fw-bold">Phone & Helpdesk</h6>
+        <p class="small text-muted-sc mb-0">{{ college_phone }}<br>Mon–Sat: 9:00 AM – 5:30 PM</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="sc-card p-4 h-100 text-center">
+        <div class="sc-kpi-icon mx-auto mb-3" style="background:var(--sc-cobalt-soft);color:var(--sc-cobalt);"><i class="bi bi-envelope-fill"></i></div>
+        <h6 class="fw-bold">Official Email</h6>
+        <p class="small text-muted-sc mb-0">{{ college_email }}<br>admissions@crestview.edu</p>
+      </div>
+    </div>
+  </div>
+
+  <h4 class="font-serif fw-bold mb-3">Department Contact Directory</h4>
+  <div class="sc-card table-responsive">
+    <table class="table table-sc mb-0">
+      <thead>
+        <tr><th>Department</th><th>Head of Department</th><th>Location</th><th>Email</th><th>Phone</th></tr>
+      </thead>
+      <tbody>
+        {% for d in departments %}
+          <tr>
+            <td><a href="{{ url_for('departments.detail', slug=d.slug) }}" class="fw-bold text-decoration-none text-cobalt">{{ d.name }}</a></td>
+            <td>{{ d.hod_name }}</td>
+            <td class="small">{{ d.location_building }}</td>
+            <td class="small">{{ d.contact_email or d.hod_email }}</td>
+            <td class="small">{{ d.contact_phone }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

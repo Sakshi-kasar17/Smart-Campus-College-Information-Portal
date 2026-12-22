@@ -1,0 +1,350 @@
+{% extends "base.html" %}
+{% block title %}Smart Campus — {{ college_name }}{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="sc-hero">
+  <div class="sc-hero-bg" style="background-image: url('{{ url_for('static', filename='images/hero_campus.jpg') }}');"></div>
+  <div class="sc-hero-overlay"></div>
+  <div class="container position-relative py-5">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="sc-hero-badge mb-3">
+          <i class="bi bi-stars"></i> {{ college_accreditation }} · Est. {{ college_est }}
+        </span>
+        <h1 class="sc-hero-title font-serif mb-3">
+          Welcome to <span class="text-gold">{{ college_name }}</span>
+        </h1>
+        <p class="lead mb-4" style="color: rgba(255,255,255,0.86); max-width: 600px;">
+          Your unified Smart Campus digital portal for departments, examination notices, interactive academic calendars, study materials, campus facilities, and college events.
+        </p>
+
+        <!-- Embedded Quick Search -->
+        <form action="{{ url_for('main.search') }}" method="get" class="mb-4" style="max-width: 540px;">
+          <div class="input-group input-group-lg shadow-lg rounded-3 overflow-hidden">
+            <span class="input-group-text bg-white border-0 text-secondary"><i class="bi bi-search"></i></span>
+            <input type="text" name="q" class="form-control border-0 bg-white text-dark" placeholder="Search syllabus, notices, departments, faculty...">
+            <button type="submit" class="btn btn-sc-gold px-4">Explore</button>
+          </div>
+        </form>
+
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('notices.list_notices') }}" class="btn btn-sc-primary">
+            <i class="bi bi-megaphone me-1"></i> Notice Board
+          </a>
+          <a href="{{ url_for('resources.list_resources') }}" class="btn btn-outline-light rounded-3 px-3 fw-semibold">
+            <i class="bi bi-journal-arrow-down me-1"></i> Student Resources
+          </a>
+          <a href="{{ url_for('calendar.view_calendar') }}" class="btn btn-outline-light rounded-3 px-3 fw-semibold">
+            <i class="bi bi-calendar-event me-1"></i> Academic Calendar
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Hero Glass Highlight Panel -->
+      <div class="col-lg-5 d-none d-lg-block">
+        <div class="sc-hero-glass shadow-lg">
+          <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-light border-opacity-25">
+            <span class="fw-bold small text-uppercase text-gold" style="letter-spacing:0.08em;">
+              <i class="bi bi-pin-angle-fill me-1"></i> Important Announcements
+            </span>
+            <a href="{{ url_for('notices.list_notices', important=1) }}" class="small text-white text-decoration-none opacity-75">View all →</a>
+          </div>
+          <div class="d-grid gap-3">
+            {% for n in important_notices[:3] %}
+              <a href="{{ url_for('notices.detail', slug=n.slug) }}" class="text-decoration-none text-white p-2 rounded-3" style="background: rgba(255,255,255,0.08); transition: background 0.2s;">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="badge bg-warning text-dark" style="font-size:0.65rem;">{{ n.category }}</span>
+                  <small class="opacity-75" style="font-size:0.72rem;">{{ n.publish_date|date_fmt('%d %b') }}</small>
+                </div>
+                <div class="fw-semibold small lh-sm">{{ n.title }}</div>
+              </a>
+            {% else %}
+              <p class="small opacity-75 mb-0">No urgent announcements today.</p>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Floating Live Stats Strip (real DB counts!) -->
+<section class="sc-stats-strip mb-5">
+  <div class="container">
+    <div class="sc-stats-card">
+      <div class="row text-center g-3">
+        <div class="col-6 col-md-3 sc-stat-item">
+          <div class="sc-stat-number text-cobalt">{{ stats.departments }}</div>
+          <div class="small text-muted-sc fw-semibold">Academic Departments</div>
+        </div>
+        <div class="col-6 col-md-3 sc-stat-item">
+          <div class="sc-stat-number">{{ stats.faculty }}</div>
+          <div class="small text-muted-sc fw-semibold">Faculty Members</div>
+        </div>
+        <div class="col-6 col-md-3 sc-stat-item">
+          <div class="sc-stat-number text-gold">{{ "{:,}".format(stats.students) }}+</div>
+          <div class="small text-muted-sc fw-semibold">Enrolled Students</div>
+        </div>
+        <div class="col-6 col-md-3 sc-stat-item">
+          <div class="sc-stat-number">{{ stats.resources }}</div>
+          <div class="small text-muted-sc fw-semibold">Study Resources</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Latest Notices + Academic Calendar Highlights -->
+<section class="py-4">
+  <div class="container">
+    <div class="row g-4">
+      <!-- Notices Column -->
+      <div class="col-lg-7 reveal">
+        <div class="d-flex justify-content-between align-items-end mb-3">
+          <div>
+            <span class="sc-eyebrow">Campus Circulars</span>
+            <h2 class="sc-section-title font-serif mb-0">Latest Notices & Announcements</h2>
+          </div>
+          <a href="{{ url_for('notices.list_notices') }}" class="btn btn-sm btn-sc-outline">All Notices <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+        <div class="sc-card">
+          {% for n in latest_notices %}
+            <a href="{{ url_for('notices.detail', slug=n.slug) }}" class="notice-row d-flex gap-3 text-decoration-none align-items-start" style="color:inherit;">
+              <div class="text-center rounded-3 px-2 py-2 flex-shrink-0" style="min-width: 58px; background: var(--sc-surface-alt); border: 1px solid var(--sc-border);">
+                <div class="fw-bold fs-5 lh-1 text-cobalt">{{ n.publish_date.strftime('%d') }}</div>
+                <div class="text-uppercase text-muted-sc fw-bold" style="font-size:0.64rem;">{{ n.publish_date.strftime('%b') }}</div>
+              </div>
+              <div class="flex-grow-1 min-w-0">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                  {% if n.is_important %}<span class="sc-pill pill-important"><i class="bi bi-pin-angle-fill"></i>Important</span>{% endif %}
+                  <span class="sc-pill pill-{{ n.category|lower }}">{{ n.category }}</span>
+                  {% if n.department %}<span class="small text-muted-sc">{{ n.department.code }}</span>{% endif %}
+                </div>
+                <div class="fw-bold lh-sm mb-1">{{ n.title }}</div>
+                <div class="small text-muted-sc text-truncate">{{ n.content }}</div>
+              </div>
+              <i class="bi bi-chevron-right text-muted-sc align-self-center"></i>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Academic Calendar Highlights Column -->
+      <div class="col-lg-5 reveal">
+        <div class="d-flex justify-content-between align-items-end mb-3">
+          <div>
+            <span class="sc-eyebrow">Key Dates</span>
+            <h2 class="sc-section-title font-serif mb-0">Calendar Highlights</h2>
+          </div>
+          <a href="{{ url_for('calendar.view_calendar') }}" class="btn btn-sm btn-sc-outline">Full Calendar</a>
+        </div>
+        <div class="sc-card p-3">
+          <div class="d-grid gap-3">
+            {% for ev in calendar_highlights %}
+              <div class="d-flex align-items-center gap-3 p-2 rounded-3" style="background: var(--sc-surface-alt); border-left: 4px solid {{ ev.effective_color }};">
+                <div class="text-center flex-shrink-0" style="min-width: 52px;">
+                  <div class="fw-bold fs-5 lh-1">{{ ev.start_date.strftime('%d') }}</div>
+                  <div class="text-uppercase small text-muted-sc fw-bold" style="font-size:0.65rem;">{{ ev.start_date.strftime('%b %Y') }}</div>
+                </div>
+                <div class="flex-grow-1">
+                  <div class="fw-bold small lh-sm">{{ ev.title }}</div>
+                  <div class="text-muted-sc" style="font-size:0.75rem;">{{ ev.event_type }}{% if ev.department %} · {{ ev.department.code }}{% endif %}</div>
+                </div>
+              </div>
+            {% else %}
+              <p class="text-muted-sc small mb-0">Check the full calendar for scheduled terms.</p>
+            {% endfor %}
+          </div>
+          <div class="mt-3 pt-3 border-top d-flex justify-content-between align-items-center" style="border-color:var(--sc-border)!important;">
+            <span class="small text-muted-sc">Download printable schedule</span>
+            <a href="{{ url_for('calendar.export_pdf') }}" class="btn btn-sm btn-sc-primary">
+              <i class="bi bi-file-earmark-pdf me-1"></i> Export PDF
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Academic Departments Showcase -->
+<section class="py-5 mt-4 sc-section-alt">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2 reveal">
+      <div>
+        <span class="sc-eyebrow">Academic Excellence</span>
+        <h2 class="sc-section-title font-serif mb-1">Our Departments</h2>
+        <p class="text-muted-sc mb-0">Explore programs, laboratories, research highlights, and faculty across five core departments.</p>
+      </div>
+      <a href="{{ url_for('departments.list_departments') }}" class="btn btn-sc-outline">View All Departments →</a>
+    </div>
+    <div class="row g-4">
+      {% for dept in departments %}
+        <div class="col-md-6 col-lg-4 reveal">
+          <div class="sc-card sc-card-hover h-100 d-flex flex-column">
+            <div class="sc-card-img-wrap">
+              <img src="{{ url_for('static', filename=dept.image_url) }}" alt="{{ dept.name }}" loading="lazy">
+              <span class="sc-img-badge sc-img-badge-gold">{{ dept.code }}</span>
+            </div>
+            <div class="p-4 d-flex flex-column flex-grow-1">
+              <h5 class="fw-bold mb-2">{{ dept.name }}</h5>
+              <p class="small text-muted-sc flex-grow-1">{{ dept.short_desc }}</p>
+              <div class="d-flex justify-content-between align-items-center pt-3 border-top" style="border-color:var(--sc-border)!important;">
+                <span class="small text-muted-sc"><i class="bi bi-people me-1"></i>{{ dept.student_count }} students</span>
+                <a href="{{ url_for('departments.detail', slug=dept.slug) }}" class="fw-bold small text-cobalt text-decoration-none">Explore <i class="bi bi-arrow-right"></i></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Upcoming College Events -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2 reveal">
+      <div>
+        <span class="sc-eyebrow">Campus Vibrancy</span>
+        <h2 class="sc-section-title font-serif mb-1">Upcoming Events & Highlights</h2>
+        <p class="text-muted-sc mb-0">Hackathons, cultural evenings, guest lectures, workshops, and student celebrations.</p>
+      </div>
+      <a href="{{ url_for('events.list_events') }}" class="btn btn-sc-outline">Explore All Events →</a>
+    </div>
+    <div class="row g-4">
+      {% for ev in upcoming_events %}
+        <div class="col-md-4 reveal">
+          <div class="sc-card sc-card-hover h-100 d-flex flex-column">
+            <div class="sc-card-img-wrap">
+              <img src="{{ url_for('static', filename=ev.image_url or 'images/event_techfest.jpg') }}" alt="{{ ev.title }}" loading="lazy">
+              <span class="sc-img-badge">{{ ev.category }}</span>
+            </div>
+            <div class="p-4 d-flex flex-column flex-grow-1">
+              <div class="small text-gold fw-bold mb-1">
+                <i class="bi bi-calendar3 me-1"></i>{{ ev.event_date|date_fmt('%d %B %Y') }} · {{ ev.event_time }}
+              </div>
+              <h5 class="fw-bold mb-2">{{ ev.title }}</h5>
+              <p class="small text-muted-sc flex-grow-1">{{ ev.description[:115] }}...</p>
+              <div class="d-flex justify-content-between align-items-center pt-2">
+                <span class="small text-muted-sc text-truncate me-2"><i class="bi bi-geo-alt me-1"></i>{{ ev.venue }}</span>
+                <a href="{{ url_for('events.detail', slug=ev.slug) }}" class="fw-bold small text-cobalt text-decoration-none flex-shrink-0">Details →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Student Resources & Campus Facilities Split -->
+<section class="py-5 sc-section-alt">
+  <div class="container">
+    <div class="row g-5 align-items-start">
+      <!-- Popular Resources -->
+      <div class="col-lg-5 reveal">
+        <span class="sc-eyebrow">Digital Library</span>
+        <h2 class="sc-section-title font-serif mb-2">Student Resource Center</h2>
+        <p class="text-muted-sc small mb-4">Instant access to official syllabus PDFs, past question papers, lecture notes, practical manuals, and scholarship guides.</p>
+        <div class="d-grid gap-3 mb-4">
+          {% for res in resources %}
+            <div class="sc-card p-3 d-flex align-items-center gap-3">
+              <div class="sc-kpi-icon" style="width:44px;height:44px;background:var(--sc-cobalt-soft);color:var(--sc-cobalt);font-size:1.2rem;">
+                <i class="bi {% if res.is_external %}bi-link-45deg{% else %}bi-file-earmark-pdf-fill{% endif %}"></i>
+              </div>
+              <div class="flex-grow-1 min-w-0">
+                <div class="fw-bold small text-truncate">{{ res.title }}</div>
+                <div class="text-muted-sc" style="font-size:0.74rem;">{{ res.category }} · {{ res.subject_code or 'General' }}</div>
+              </div>
+              <a href="{{ url_for('resources.download_resource', resource_id=res.id) }}" class="btn btn-sm btn-sc-outline flex-shrink-0" {% if res.is_external %}target="_blank"{% endif %}>
+                <i class="bi {% if res.is_external %}bi-box-arrow-up-right{% else %}bi-download{% endif %}"></i>
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+        <a href="{{ url_for('resources.list_resources') }}" class="btn btn-sc-primary">Browse All Resources →</a>
+      </div>
+
+      <!-- Facilities Grid -->
+      <div class="col-lg-7 reveal">
+        <div class="d-flex justify-content-between align-items-end mb-3">
+          <div>
+            <span class="sc-eyebrow">World-Class Campus</span>
+            <h2 class="sc-section-title font-serif mb-0">Facilities & Infrastructure</h2>
+          </div>
+          <a href="{{ url_for('facilities.list_facilities') }}" class="small fw-bold text-cobalt text-decoration-none">View all {{ stats.facilities }} →</a>
+        </div>
+        <div class="row g-3">
+          {% for fac in facilities %}
+            <div class="col-sm-6">
+              <a href="{{ url_for('facilities.detail', slug=fac.slug) }}" class="sc-card sc-card-hover p-3 d-flex gap-3 text-decoration-none h-100" style="color:inherit;">
+                <div class="sc-kpi-icon" style="width:46px;height:46px;background:var(--sc-gold-soft);color:var(--sc-gold);font-size:1.2rem;">
+                  <i class="bi {{ fac.icon_class }}"></i>
+                </div>
+                <div>
+                  <div class="fw-bold small mb-1">{{ fac.name }}</div>
+                  <div class="text-muted-sc" style="font-size:0.75rem;">{{ fac.short_desc[:72] }}...</div>
+                </div>
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Photo Gallery Preview -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4 reveal">
+      <div>
+        <span class="sc-eyebrow">Life at Crestview</span>
+        <h2 class="sc-section-title font-serif mb-0">Campus Photo Gallery</h2>
+      </div>
+      <a href="{{ url_for('events.gallery') }}" class="btn btn-sc-outline">Open Full Gallery →</a>
+    </div>
+    <div class="row g-3">
+      {% for photo in gallery_preview %}
+        <div class="col-6 col-md-4 reveal">
+          <div class="sc-gallery-tile"
+               data-lightbox-src="{{ url_for('static', filename=photo.image_url) }}"
+               data-lightbox-title="{{ photo.title }}"
+               data-lightbox-caption="{{ photo.caption }}">
+            <img src="{{ url_for('static', filename=photo.image_url) }}" alt="{{ photo.title }}" loading="lazy">
+            <div class="sc-gallery-caption">
+              <span class="badge bg-warning text-dark mb-1" style="font-size:0.65rem;">{{ photo.category }}</span>
+              <div class="fw-bold small">{{ photo.title }}</div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Call to Action -->
+<section class="py-5">
+  <div class="container reveal">
+    <div class="rounded-4 p-4 p-md-5 text-white position-relative overflow-hidden shadow-lg" style="background: linear-gradient(135deg, #0b1e3d 0%, #163669 60%, #1d4ed8 100%);">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <span class="sc-eyebrow text-gold">Smart Campus Portal</span>
+          <h2 class="font-serif fw-bold mb-2">Need help, notices, or admissions information?</h2>
+          <p class="mb-0 opacity-75">Sign in with your Student, Faculty, or Admin account to manage department updates, receive instant notifications, and access academic resources.</p>
+        </div>
+        <div class="col-lg-4 text-lg-end d-flex flex-wrap gap-2 justify-content-lg-end">
+          {% if current_user.is_authenticated %}
+            <a href="{{ url_for('admin.dashboard') if current_user.is_admin else url_for('auth.profile') }}" class="btn btn-sc-gold">Open My Portal</a>
+          {% else %}
+            <a href="{{ url_for('auth.login') }}" class="btn btn-sc-gold">Sign In Now</a>
+          {% endif %}
+          <a href="{{ url_for('main.contact') }}" class="btn btn-outline-light rounded-3 px-3 fw-semibold">Contact Us</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

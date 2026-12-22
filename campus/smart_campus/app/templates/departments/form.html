@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if dept else 'Add' }} Department — {{ portal_name }}{% endblock %}
+
+{% block content %}
+<div class="sc-page-header">
+  <div class="container position-relative">
+    <h1 class="font-serif fw-bold mb-0">{{ 'Edit Department' if dept else 'Add New Department' }}</h1>
+  </div>
+</div>
+<div class="container py-4">
+  <div class="sc-card p-4 p-md-5 mx-auto" style="max-width:860px;">
+    <form method="post" enctype="multipart/form-data">
+      {{ form.hidden_tag() }}
+      <div class="row g-3">
+        <div class="col-md-3">{{ form.code.label(class="form-label small fw-semibold") }}{{ form.code(class="form-control", placeholder="CS") }}</div>
+        <div class="col-md-9">{{ form.name.label(class="form-label small fw-semibold") }}{{ form.name(class="form-control", placeholder="Computer Science") }}</div>
+        <div class="col-12">{{ form.short_desc.label(class="form-label small fw-semibold") }}{{ form.short_desc(class="form-control") }}</div>
+        <div class="col-12">{{ form.description.label(class="form-label small fw-semibold") }}{{ form.description(class="form-control", rows=4) }}</div>
+        <div class="col-md-6">{{ form.vision.label(class="form-label small fw-semibold") }}{{ form.vision(class="form-control", rows=3) }}</div>
+        <div class="col-md-6">{{ form.mission.label(class="form-label small fw-semibold") }}{{ form.mission(class="form-control", rows=3) }}</div>
+        <div class="col-md-4">{{ form.hod_name.label(class="form-label small fw-semibold") }}{{ form.hod_name(class="form-control") }}</div>
+        <div class="col-md-4">{{ form.hod_qualification.label(class="form-label small fw-semibold") }}{{ form.hod_qualification(class="form-control") }}</div>
+        <div class="col-md-4">{{ form.hod_email.label(class="form-label small fw-semibold") }}{{ form.hod_email(class="form-control") }}</div>
+        <div class="col-12">{{ form.hod_message.label(class="form-label small fw-semibold") }}{{ form.hod_message(class="form-control", rows=2) }}</div>
+        <div class="col-md-4">{{ form.courses_offered.label(class="form-label small fw-semibold") }}{{ form.courses_offered(class="form-control", rows=4) }}</div>
+        <div class="col-md-4">{{ form.laboratories.label(class="form-label small fw-semibold") }}{{ form.laboratories(class="form-control", rows=4) }}</div>
+        <div class="col-md-4">{{ form.achievements.label(class="form-label small fw-semibold") }}{{ form.achievements(class="form-control", rows=4) }}</div>
+        <div class="col-md-4">{{ form.location_building.label(class="form-label small fw-semibold") }}{{ form.location_building(class="form-control") }}</div>
+        <div class="col-md-4">{{ form.contact_email.label(class="form-label small fw-semibold") }}{{ form.contact_email(class="form-control") }}</div>
+        <div class="col-md-4">{{ form.contact_phone.label(class="form-label small fw-semibold") }}{{ form.contact_phone(class="form-control") }}</div>
+        <div class="col-md-3">{{ form.student_count.label(class="form-label small fw-semibold") }}{{ form.student_count(class="form-control") }}</div>
+        <div class="col-md-3">{{ form.established_year.label(class="form-label small fw-semibold") }}{{ form.established_year(class="form-control") }}</div>
+        <div class="col-md-6">{{ form.image.label(class="form-label small fw-semibold") }}{{ form.image(class="form-control") }}</div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-sc-primary px-4">Save Department</button>
+        <a href="{{ url_for('departments.list_departments') }}" class="btn btn-sc-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

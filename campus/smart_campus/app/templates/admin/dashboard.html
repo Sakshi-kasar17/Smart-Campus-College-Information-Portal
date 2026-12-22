@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — {{ portal_name }}{% endblock %}
+
+{% block content %}
+<div class="sc-page-header">
+  <div class="container position-relative d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+      <span class="badge bg-warning text-dark mb-1">Administrator Console</span>
+      <h1 class="font-serif fw-bold mb-1">Smart Campus Analytics & Management</h1>
+      <p class="opacity-75 mb-0">Live statistics, activity audit logs, and quick administrative controls.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('notices.create_notice') }}" class="btn btn-sc-gold btn-sm"><i class="bi bi-megaphone me-1"></i>New Notice</a>
+      <a href="{{ url_for('admin.users') }}" class="btn btn-outline-light btn-sm"><i class="bi bi-people me-1"></i>Manage Users</a>
+    </div>
+  </div>
+</div>
+
+<div class="container py-4">
+  <!-- KPI Cards (Real DB counts) -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="sc-kpi-card">
+        <div class="sc-kpi-icon" style="background:var(--sc-cobalt-soft);color:var(--sc-cobalt);"><i class="bi bi-buildings"></i></div>
+        <div><div class="fs-3 fw-bold lh-1">{{ kpis.departments }}</div><div class="small text-muted-sc">Departments</div></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="sc-kpi-card">
+        <div class="sc-kpi-icon" style="background:var(--sc-gold-soft);color:var(--sc-gold);"><i class="bi bi-person-badge"></i></div>
+        <div><div class="fs-3 fw-bold lh-1">{{ kpis.faculty }}</div><div class="small text-muted-sc">Faculty Members</div></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="sc-kpi-card">
+        <div class="sc-kpi-icon" style="background:rgba(220,38,38,0.12);color:#dc2626;"><i class="bi bi-megaphone"></i></div>
+        <div><div class="fs-3 fw-bold lh-1">{{ kpis.notices }}</div><div class="small text-muted-sc">Published Notices</div></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="sc-kpi-card">
+        <div class="sc-kpi-icon" style="background:rgba(15,118,110,0.12);color:#0f766e;"><i class="bi bi-journal-arrow-down"></i></div>
+        <div><div class="fs-3 fw-bold lh-1">{{ kpis.resources }}</div><div class="small text-muted-sc">Resources ({{ kpis.total_downloads }} dl)</div></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="sc-kpi-card">
+        <div class="sc-kpi-icon" style="background:rgba(124,58,237,0.12);color:#7c3aed;"><i class="bi bi-calendar-event"></i></div>
+        <div><div class="fs-3 fw-bold lh-1">{{ kpis.upcoming_events }}</div><div class="small text-muted-sc">Upcoming Events</div></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="sc-kpi-card">
+        <div class="sc-kpi-icon" style="background:rgba(2,132,199,0.12);color:#0284c7;"><i class="bi bi-building-check"></i></div>
+        <div><div class="fs-3 fw-bold lh-1">{{ kpis.facilities }}</div><div class="small text-muted-sc">Campus Facilities</div></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="sc-kpi-card">
+        <div class="sc-kpi-icon" style="background:rgba(22,163,74,0.12);color:#16a34a;"><i class="bi bi-people"></i></div>
+        <div><div class="fs-3 fw-bold lh-1">{{ kpis.users }}</div><div class="small text-muted-sc">Portal Users</div></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="sc-kpi-card">
+        <div class="sc-kpi-icon" style="background:var(--sc-gold-soft);color:var(--sc-gold);"><i class="bi bi-download"></i></div>
+        <div><div class="fs-3 fw-bold lh-1">{{ kpis.total_downloads }}</div><div class="small text-muted-sc">Total Downloads</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Management Actions -->
+  <div class="sc-card p-3 mb-4">
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+      <span class="small fw-bold text-muted-sc text-uppercase me-2">Quick Actions:</span>
+      <a href="{{ url_for('departments.create_department') }}" class="btn btn-sm btn-sc-outline">+ Department</a>
+      <a href="{{ url_for('faculty.create_faculty') }}" class="btn btn-sm btn-sc-outline">+ Faculty</a>
+      <a href="{{ url_for('notices.create_notice') }}" class="btn btn-sm btn-sc-outline">+ Notice</a>
+      <a href="{{ url_for('calendar.create_event') }}" class="btn btn-sm btn-sc-outline">+ Calendar Event</a>
+      <a href="{{ url_for('resources.create_resource') }}" class="btn btn-sm btn-sc-outline">+ Resource</a>
+      <a href="{{ url_for('events.create_event') }}" class="btn btn-sm btn-sc-outline">+ College Event</a>
+      <a href="{{ url_for('facilities.create_facility') }}" class="btn btn-sm btn-sc-outline">+ Facility</a>
+      <a href="{{ url_for('events.upload_gallery') }}" class="btn btn-sm btn-sc-outline">+ Gallery Photo</a>
+    </div>
+  </div>
+
+  <!-- Interactive Chart.js Analytics -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="sc-card p-4 h-100">
+        <h6 class="fw-bold mb-3">Students Enrolled by Department</h6>
+        <div style="height:260px;"><canvas id="deptChart"></canvas></div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="sc-card p-4 h-100">
+        <h6 class="fw-bold mb-3">Notices by Category</h6>
+        <div style="height:260px;"><canvas id="noticeChart"></canvas></div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="sc-card p-4 h-100">
+        <h6 class="fw-bold mb-3">Resources Breakdown</h6>
+        <div style="height:260px;"><canvas id="resourceChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Grid: Recent Activity + Latest Notices + Calendar Summary -->
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="sc-card p-4 h-100">
+        <h6 class="fw-bold mb-3"><i class="bi bi-activity text-cobalt me-2"></i>Recent Portal Activity</h6>
+        <div class="d-grid gap-3">
+          {% for log in recent_logs %}
+            <div class="d-flex gap-2 pb-2 border-bottom small" style="border-color:var(--sc-border)!important;">
+              <i class="bi bi-dot fs-4 text-gold lh-1"></i>
+              <div class="flex-grow-1">
+                <div class="fw-semibold">{{ log.details or log.action }}</div>
+                <div class="text-muted-sc" style="font-size:0.72rem;">
+                  {{ log.user.username if log.user else 'system' }} · {{ log.created_at|time_ago }}
+                </div>
+              </div>
+            </div>
+          {% else %}
+            <p class="small text-muted-sc mb-0">No activity logs recorded.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="sc-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-bold mb-0"><i class="bi bi-megaphone text-gold me-2"></i>Latest Notices</h6>
+          <a href="{{ url_for('notices.list_notices') }}" class="small text-cobalt text-decoration-none">All →</a>
+        </div>
+        {% for n in latest_notices %}
+          <a href="{{ url_for('notices.detail', slug=n.slug) }}" class="d-block py-2 border-bottom text-decoration-none small" style="border-color:var(--sc-border)!important;color:inherit;">
+            <div class="fw-semibold">{{ n.title }}</div>
+            <div class="text-muted-sc" style="font-size:0.72rem;">{{ n.category }} · {{ n.publish_date|date_fmt }}</div>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="col-lg-3">
+      <div class="sc-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-bold mb-0"><i class="bi bi-calendar3 text-cobalt me-2"></i>Calendar Summary</h6>
+          <a href="{{ url_for('calendar.view_calendar') }}" class="small text-cobalt text-decoration-none">Open</a>
+        </div>
+        {% for ev in upcoming_calendar %}
+          <div class="py-2 border-bottom small" style="border-color:var(--sc-border)!important;">
+            <div class="fw-semibold lh-sm">{{ ev.title }}</div>
+            <div class="text-muted-sc" style="font-size:0.72rem;">{{ ev.start_date|date_fmt('%d %b') }} · {{ ev.event_type }}</div>
+          </div>
+        {% else %}
+          <p class="small text-muted-sc mb-0">No upcoming entries.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+const chartData = {{ chart_data|tojson }};
+const palette = ["#1d4ed8", "#c8963e", "#0f766e", "#dc2626", "#7c3aed", "#0284c7", "#16a34a", "#d97706"];
+
+const renderCharts = () => {
+  const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+  const textColor = isDark ? "#cbd5e1" : "#475569";
+  const gridColor = isDark ? "rgba(255,255,255,0.08)" : "rgba(15,35,66,0.07)";
+
+  Chart.defaults.color = textColor;
+
+  if (window._charts) window._charts.forEach(c => c.destroy());
+  window._charts = [];
+
+  window._charts.push(new Chart(document.getElementById("deptChart"), {
+    type: "bar",
+    data: {
+      labels: chartData.dept_labels,
+      datasets: [{
+        label: "Students",
+        data: chartData.dept_students,
+        backgroundColor: "#1d4ed8",
+        borderRadius: 8,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: gridColor } },
+        x: { grid: { display: false } }
+      }
+    }
+  }));
+
+  window._charts.push(new Chart(document.getElementById("noticeChart"), {
+    type: "doughnut",
+    data: {
+      labels: chartData.notice_labels,
+      datasets: [{ data: chartData.notice_values, backgroundColor: palette, borderWidth: 0 }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } } }
+    }
+  }));
+
+  window._charts.push(new Chart(document.getElementById("resourceChart"), {
+    type: "doughnut",
+    data: {
+      labels: chartData.resource_labels,
+      datasets: [{ data: chartData.resource_values, backgroundColor: palette.slice().reverse(), borderWidth: 0 }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } } }
+    }
+  }));
+};
+
+document.addEventListener("DOMContentLoaded", renderCharts);
+document.addEventListener("sc-theme-change", renderCharts);
+</script>
+{% endblock %}

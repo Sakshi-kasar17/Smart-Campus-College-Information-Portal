@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if event else 'Add' }} Calendar Event — {{ portal_name }}{% endblock %}
+
+{% block content %}
+<div class="sc-page-header">
+  <div class="container position-relative">
+    <h1 class="font-serif fw-bold mb-0">{{ 'Edit Calendar Event' if event else 'Add Academic Calendar Event' }}</h1>
+  </div>
+</div>
+<div class="container py-4">
+  <div class="sc-card p-4 p-md-5 mx-auto" style="max-width:740px;">
+    <form method="post">
+      {{ form.hidden_tag() }}
+      <div class="row g-3">
+        <div class="col-12">{{ form.title.label(class="form-label small fw-semibold") }}{{ form.title(class="form-control") }}</div>
+        <div class="col-md-4">{{ form.event_type.label(class="form-label small fw-semibold") }}{{ form.event_type(class="form-select") }}</div>
+        <div class="col-md-4">{{ form.academic_term.label(class="form-label small fw-semibold") }}{{ form.academic_term(class="form-control") }}</div>
+        <div class="col-md-4">{{ form.department_id.label(class="form-label small fw-semibold") }}{{ form.department_id(class="form-select") }}</div>
+        <div class="col-md-6">{{ form.start_date.label(class="form-label small fw-semibold") }}{{ form.start_date(class="form-control", type="date") }}</div>
+        <div class="col-md-6">{{ form.end_date.label(class="form-label small fw-semibold") }}{{ form.end_date(class="form-control", type="date") }}</div>
+        <div class="col-12">{{ form.description.label(class="form-label small fw-semibold") }}{{ form.description(class="form-control", rows=4) }}</div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-sc-primary px-4">Save Event</button>
+        <a href="{{ url_for('calendar.view_calendar') }}" class="btn btn-sc-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

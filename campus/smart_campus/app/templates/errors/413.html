@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}File Too Large (413) — {{ portal_name }}{% endblock %}
+{% block content %}
+<div class="container py-5 text-center">
+  <div class="display-1 fw-bold text-warning font-serif">413</div>
+  <h2 class="fw-bold mb-2">Uploaded File Too Large</h2>
+  <p class="text-muted-sc mb-4">Please keep uploaded files under the 10 MB security limit.</p>
+  <a href="javascript:history.back()" class="btn btn-sc-primary">Go Back</a>
+</div>
+{% endblock %}

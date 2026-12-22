@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Student Registration — {{ portal_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="sc-card p-4 p-md-5">
+        <h3 class="font-serif fw-bold mb-1">Create Student Account</h3>
+        <p class="small text-muted-sc mb-4">Register to receive personalized academic notifications and portal access.</p>
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-md-6">
+              {{ form.full_name.label(class="form-label small fw-semibold") }}
+              {{ form.full_name(class="form-control", placeholder="Full Name") }}
+              {% for err in form.full_name.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              {{ form.username.label(class="form-label small fw-semibold") }}
+              {{ form.username(class="form-control", placeholder="Choose username") }}
+              {% for err in form.username.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-12">
+              {{ form.email.label(class="form-label small fw-semibold") }}
+              {{ form.email(class="form-control", placeholder="you@crestview.edu") }}
+              {% for err in form.email.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              {{ form.department_id.label(class="form-label small fw-semibold") }}
+              {{ form.department_id(class="form-select") }}
+            </div>
+            <div class="col-md-6">
+              {{ form.roll_or_emp_id.label(class="form-label small fw-semibold") }}
+              {{ form.roll_or_emp_id(class="form-control", placeholder="e.g. CS2026045") }}
+            </div>
+            <div class="col-md-6">
+              {{ form.password.label(class="form-label small fw-semibold") }}
+              {{ form.password(class="form-control", placeholder="Min 6 characters") }}
+              {% for err in form.password.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              {{ form.confirm_password.label(class="form-label small fw-semibold") }}
+              {{ form.confirm_password(class="form-control", placeholder="Repeat password") }}
+              {% for err in form.confirm_password.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+          </div>
+          <button type="submit" class="btn btn-sc-primary w-100 py-2 mt-4">Create Account</button>
+        </form>
+        <div class="text-center small text-muted-sc mt-3">
+          Already registered? <a href="{{ url_for('auth.login') }}" class="fw-bold text-cobalt text-decoration-none">Sign In</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Campus Facilities — {{ portal_name }}{% endblock %}
+
+{% block content %}
+<div class="sc-page-header">
+  <div class="container position-relative d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+      <nav aria-label="breadcrumb"><ol class="breadcrumb small mb-2"><li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li><li class="breadcrumb-item active">Facilities</li></ol></nav>
+      <h1 class="font-serif fw-bold mb-1">Campus Facilities & Infrastructure</h1>
+      <p class="opacity-75 mb-0">Libraries, laboratories, auditorium, smart classrooms, sports complex, dining, and green campus amenities.</p>
+    </div>
+    {% if current_user.is_authenticated and current_user.is_admin %}
+      <a href="{{ url_for('facilities.create_facility') }}" class="btn btn-sc-gold"><i class="bi bi-plus-lg me-1"></i>Add Facility</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="container py-4">
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{{ url_for('facilities.list_facilities') }}" class="filter-chip {% if not selected_category %}active{% endif %}">All Facilities</a>
+    {% for cat in categories %}
+      <a href="{{ url_for('facilities.list_facilities', category=cat) }}" class="filter-chip {% if selected_category == cat %}active{% endif %}">{{ cat }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="row g-4">
+    {% for fac in facilities %}
+      <div class="col-md-6 col-lg-4">
+        <div class="sc-card sc-card-hover h-100 d-flex flex-column">
+          <div class="sc-card-img-wrap">
+            <img src="{{ url_for('static', filename=fac.image_url or 'images/hero_campus.jpg') }}" alt="{{ fac.name }}" loading="lazy">
+            <span class="sc-img-badge">{{ fac.category }}</span>
+          </div>
+          <div class="p-4 d-flex flex-column flex-grow-1">
+            <h5 class="fw-bold mb-2"><i class="bi {{ fac.icon_class }} text-gold me-2"></i>{{ fac.name }}</h5>
+            <p class="small text-muted-sc flex-grow-1">{{ fac.short_desc }}</p>
+            <div class="small text-muted-sc mb-3">
+              <div><i class="bi bi-clock me-1 text-cobalt"></i>{{ fac.operating_hours }}</div>
+              <div><i class="bi bi-geo-alt me-1 text-cobalt"></i>{{ fac.location }}</div>
+            </div>
+            <a href="{{ url_for('facilities.detail', slug=fac.slug) }}" class="btn btn-sm btn-sc-outline w-100">View Details →</a>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="col-12"><div class="sc-card p-5 text-center text-muted-sc">No facilities found in this category.</div></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

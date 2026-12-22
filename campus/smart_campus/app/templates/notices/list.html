@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Notice Board — {{ portal_name }}{% endblock %}
+
+{% block content %}
+<div class="sc-page-header">
+  <div class="container position-relative d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+      <nav aria-label="breadcrumb"><ol class="breadcrumb small mb-2"><li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li><li class="breadcrumb-item active">Notice Board</li></ol></nav>
+      <h1 class="font-serif fw-bold mb-1">Official Notice Board</h1>
+      <p class="opacity-75 mb-0">Circulars, examination updates, admission schedules, and department announcements.</p>
+    </div>
+    {% if current_user.is_authenticated and current_user.is_staff %}
+      <a href="{{ url_for('notices.create_notice') }}" class="btn btn-sc-gold"><i class="bi bi-plus-lg me-1"></i>Publish Notice</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="container py-4">
+  <!-- Filters -->
+  <div class="sc-card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-center">
+      <div class="col-md-5">
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search notice title or content...">
+      </div>
+      <div class="col-md-3">
+        <select name="dept" class="form-select">
+          <option value="">All Departments</option>
+          {% for d in departments %}
+            <option value="{{ d.id }}" {% if selected_dept == d.id %}selected{% endif %}>{{ d.name }} ({{ d.code }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="important" value="1" id="impOnly" {% if important_only %}checked{% endif %}>
+          <label class="form-check-label small fw-semibold" for="impOnly">Important only</label>
+        </div>
+      </div>
+      <input type="hidden" name="category" value="{{ selected_category }}">
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-sc-primary w-100">Filter</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{{ url_for('notices.list_notices', q=q, dept=selected_dept) }}" class="filter-chip {% if not selected_category %}active{% endif %}">All Categories</a>
+    {% for cat in categories %}
+      <a href="{{ url_for('notices.list_notices', category=cat, q=q, dept=selected_dept) }}" class="filter-chip {% if selected_category == cat %}active{% endif %}">{{ cat }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="sc-card">
+    {% for n in notices %}
+      <div class="notice-row d-flex flex-column flex-md-row gap-3 align-items-md-center">
+        <div class="text-center rounded-3 px-2 py-2 flex-shrink-0" style="width:68px;background:var(--sc-surface-alt);border:1px solid var(--sc-border);">
+          <div class="fw-bold fs-4 lh-1 text-cobalt">{{ n.publish_date.strftime('%d') }}</div>
+          <div class="text-uppercase text-muted-sc fw-bold" style="font-size:0.65rem;">{{ n.publish_date.strftime('%b %Y') }}</div>
+        </div>
+        <div class="flex-grow-1 min-w-0">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            {% if n.is_important %}<span class="sc-pill pill-important"><i class="bi bi-pin-angle-fill"></i>Important</span>{% endif %}
+            <span class="sc-pill pill-{{ n.category|lower }}">{{ n.category }}</span>
+            {% if n.department %}<span class="badge bg-secondary bg-opacity-10 text-secondary">{{ n.department.name }}</span>{% endif %}
+            {% if n.is_new %}<span class="badge bg-success">NEW</span>{% endif %}
+            {% if n.is_expired %}<span class="badge bg-dark">Expired</span>{% endif %}
+          </div>
+          <a href="{{ url_for('notices.detail', slug=n.slug) }}" class="h6 fw-bold text-decoration-none d-block mb-1" style="color:var(--sc-text);">{{ n.title }}</a>
+          <p class="small text-muted-sc mb-1">{{ n.content[:170] }}{% if n.content|length > 170 %}...{% endif %}</p>
+          <div class="small text-muted-sc" style="font-size:0.74rem;">
+            <i class="bi bi-eye me-1"></i>{{ n.views_count }} views
+            {% if n.attachment_filename %} · <i class="bi bi-paperclip text-cobalt"></i> PDF Attached{% endif %}
+            {% if n.expiry_date %} · Valid until {{ n.expiry_date|date_fmt }}{% endif %}
+          </div>
+        </div>
+        <div class="d-flex gap-2 flex-shrink-0">
+          <a href="{{ url_for('notices.export_pdf', notice_id=n.id) }}" class="btn btn-sm btn-sc-outline" title="Download Official PDF"><i class="bi bi-file-earmark-pdf text-danger"></i></a>
+          <a href="{{ url_for('notices.detail', slug=n.slug) }}" class="btn btn-sm btn-sc-primary">Read</a>
+        </div>
+      </div>
+    {% else %}
+      <div class="p-5 text-center text-muted-sc">
+        <i class="bi bi-megaphone fs-1 d-block mb-2"></i>
+        No notices match your current filter.
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

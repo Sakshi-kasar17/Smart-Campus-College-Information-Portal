@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ notice.title }} — {{ portal_name }}{% endblock %}
+
+{% block content %}
+<div class="sc-page-header">
+  <div class="container position-relative">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb small mb-2"><li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li><li class="breadcrumb-item"><a href="{{ url_for('notices.list_notices') }}">Notices</a></li><li class="breadcrumb-item active">Circular #{{ notice.id }}</li></ol></nav>
+    <div class="d-flex flex-wrap gap-2 mb-2">
+      {% if notice.is_important %}<span class="badge bg-danger"><i class="bi bi-pin-angle-fill me-1"></i>Important</span>{% endif %}
+      <span class="badge bg-warning text-dark">{{ notice.category }}</span>
+      <span class="badge bg-light text-dark">{{ notice.department.name if notice.department else 'All Departments' }}</span>
+    </div>
+    <h1 class="font-serif fw-bold h2 mb-2">{{ notice.title }}</h1>
+    <div class="small opacity-75">
+      Published {{ notice.publish_date|date_fmt('%d %B %Y') }}
+      {% if notice.expiry_date %} · Valid until {{ notice.expiry_date|date_fmt('%d %B %Y') }}{% endif %}
+      · By {{ notice.author.full_name if notice.author else 'Administration' }}
+      · {{ notice.views_count }} views
+    </div>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="sc-card p-4 p-md-5 mb-4">
+        <div class="mb-4" style="white-space: pre-line; font-size: 1.02rem; line-height: 1.75;">{{ notice.content }}</div>
+
+        <hr class="my-4" style="border-color: var(--sc-border);">
+        <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center no-print">
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('notices.export_pdf', notice_id=notice.id) }}" class="btn btn-sc-primary">
+              <i class="bi bi-file-earmark-pdf me-1"></i> Download Official PDF
+            </a>
+            {% if notice.attachment_filename %}
+              <a href="{{ url_for('notices.download_attachment', notice_id=notice.id) }}" class="btn btn-sc-outline">
+                <i class="bi bi-paperclip me-1"></i> Download Attachment
+              </a>
+            {% endif %}
+            <button type="button" onclick="window.print()" class="btn btn-sc-outline"><i class="bi bi-printer me-1"></i>Print</button>
+          </div>
+
+          {% if can_manage %}
+            <div class="d-flex gap-2">
+              <a href="{{ url_for('notices.edit_notice', notice_id=notice.id) }}" class="btn btn-sm btn-warning"><i class="bi bi-pencil me-1"></i>Edit</a>
+              <form method="post" action="{{ url_for('notices.delete_notice', notice_id=notice.id) }}" data-confirm="Permanently delete this notice?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
+              </form>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="sc-card p-4">
+        <h6 class="fw-bold mb-3">Related {{ notice.category }} Notices</h6>
+        {% for r in related %}
+          <a href="{{ url_for('notices.detail', slug=r.slug) }}" class="d-block py-2 border-bottom text-decoration-none" style="border-color:var(--sc-border)!important;color:inherit;">
+            <div class="small fw-semibold">{{ r.title }}</div>
+            <div class="text-muted-sc" style="font-size:0.72rem;">{{ r.publish_date|date_fmt }}</div>
+          </a>
+        {% else %}
+          <p class="small text-muted-sc mb-0">No other notices in this category.</p>
+        {% endfor %}
+        <a href="{{ url_for('notices.list_notices') }}" class="btn btn-sm btn-sc-outline w-100 mt-3">← Back to Notice Board</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
