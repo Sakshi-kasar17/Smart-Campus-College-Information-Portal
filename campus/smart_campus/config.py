@@ -36,11 +36,11 @@ class Config:
     WTF_CSRF_ENABLED = True
     WTF_CSRF_TIME_LIMIT = 3600
 
-    # File uploads
-    UPLOAD_FOLDER = os.path.join(BASE_DIR, "app", "static", "uploads")
-    NOTICE_UPLOAD_FOLDER = os.path.join(UPLOAD_FOLDER, "notices")
-    RESOURCE_UPLOAD_FOLDER = os.path.join(UPLOAD_FOLDER, "resources")
-    IMAGE_UPLOAD_FOLDER = os.path.join(UPLOAD_FOLDER, "images")
+   # File uploads - Vercel compatible temporary storage
+UPLOAD_FOLDER = os.path.join("/tmp", "smart_campus_uploads")
+NOTICE_UPLOAD_FOLDER = os.path.join(UPLOAD_FOLDER, "notices")
+RESOURCE_UPLOAD_FOLDER = os.path.join(UPLOAD_FOLDER, "resources")
+IMAGE_UPLOAD_FOLDER = os.path.join(UPLOAD_FOLDER, "images")
     MAX_CONTENT_LENGTH = int(os.environ.get("MAX_CONTENT_LENGTH", 10 * 1024 * 1024))  # 10 MB
 
     ALLOWED_DOCUMENT_EXTENSIONS = {"pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "txt", "zip"}
