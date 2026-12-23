@@ -43,9 +43,9 @@ RESOURCE_UPLOAD_FOLDER = os.path.join(UPLOAD_FOLDER, "resources")
 IMAGE_UPLOAD_FOLDER = os.path.join(UPLOAD_FOLDER, "images")
 MAX_CONTENT_LENGTH = int(os.environ.get("MAX_CONTENT_LENGTH", 10 * 1024 * 1024))  # 10 MB
 
-    ALLOWED_DOCUMENT_EXTENSIONS = {"pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "txt", "zip"}
-    ALLOWED_PDF_EXTENSIONS = {"pdf"}
-    ALLOWED_IMAGE_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "gif"}
+ALLOWED_DOCUMENT_EXTENSIONS = {"pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "txt", "zip"}
+ALLOWED_PDF_EXTENSIONS = {"pdf"}
+ALLOWED_IMAGE_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "gif"}
 
 
 class TestingConfig(Config):
